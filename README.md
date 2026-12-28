@@ -1,0 +1,55 @@
+# AndroidVM
+
+AndroidVM starts a temporary Android phone emulator in GitHub Actions and lets you view and control it from a browser.
+
+## Current setup
+
+- Android 15 / API 35 emulator (Google APIs image).
+- Portrait phone layout (540 × 960).
+- Browser display through scrcpy, Xvfb, VNC and noVNC.
+- Touch input from a touchscreen browser, plus keyboard input.
+- HTTPS tunnel protected by ngrok Basic Auth.
+- No Roblox or other third-party apps are preinstalled.
+
+## One-time setup
+
+The remote browser endpoint must be protected. Do not remove authentication or publish an unauthenticated VNC port.
+
+1. Create an ngrok account and copy its agent authtoken.
+2. In this GitHub repository, open **Settings → Secrets and variables → Actions**.
+3. Add these repository secrets:
+   - `NGROK_AUTHTOKEN`: your ngrok agent authtoken.
+   - `ANDROIDVM_AUTH`: a login in the format `username:password`. Use a unique password of at least 8 characters.
+4. Never put either value in a commit, issue, screenshot, or workflow log.
+
+## Start AndroidVM
+
+1. Open the **Actions** tab.
+2. Select **AndroidVM session**.
+3. Press **Run workflow**.
+4. Choose 1–5 hours and start it.
+5. Open the workflow run, expand **Boot Android and publish secure browser session**, and find the HTTPS address printed under **ANDROIDVM IS READY**.
+6. Open the address and enter the username and password configured in `ANDROIDVM_AUTH`.
+
+On a phone, open the page in landscape or portrait as you prefer; noVNC scales the Android display to the browser. Tap and swipe on the Android screen to interact. Keyboard input is also available.
+
+## Important limits
+
+- This is a temporary emulator, not a permanently hosted Android phone.
+- The workflow stops after the selected duration, if cancelled, or when GitHub's job limit is reached. It does not auto-restart or bypass GitHub limits.
+- Standard GitHub-hosted runners may not provide KVM. Software emulation can be slow or may fail to boot within the available time.
+- This is an x86_64 Android emulator image. App compatibility varies; this project does not promise that every app or game will run.
+- Roblox is not included. Install apps only from their official, trusted distribution sources and follow their age and account requirements.
+- The first workflow run can take several minutes while Android components and display packages are installed.
+
+## Troubleshooting
+
+- **Missing secret:** check both repository Actions secrets and their exact names.
+- **ngrok authentication error:** verify the authtoken in your ngrok dashboard.
+- **Android does not boot:** check whether the runner has KVM support and inspect the emulator action logs.
+- **Black screen:** inspect the `scrcpy`, `x11vnc` and `websockify` logs in the workflow output.
+
+## Project structure
+
+- `.github/workflows/androidvm.yml`: manual session workflow.
+- `.github/scripts/run-session.sh`: emulator display, secure tunnel and session lifetime.
