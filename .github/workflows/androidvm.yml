@@ -35,15 +35,20 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Enable KVM when available
+      - name: Enable and verify KVM
         run: |
-          if [ -e /dev/kvm ]; then
-            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-            sudo udevadm control --reload-rules
-            sudo udevadm trigger --name-match=kvm
-          else
-            echo "KVM is unavailable; the emulator will use software acceleration and may be slow."
+          if [ ! -e /dev/kvm ]; then
+            echo "::error::This GitHub runner does not expose /dev/kvm. Android Emulator hardware acceleration is unavailable."
+            exit 1
           fi
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then
+            sudo chmod 666 /dev/kvm
+          fi
+          ls -l /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
 
       - name: Boot Android and publish secure browser session
         uses: reactivecircus/android-emulator-runner@v2
@@ -60,5 +65,5 @@ jobs:
           emulator-boot-timeout: 900
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
-          disable-linux-hw-accel: true
+          disable-linux-hw-accel: false
           script: bash .github/scripts/run-session.sh
