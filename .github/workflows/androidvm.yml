@@ -1,0 +1,62 @@
+name: AndroidVM session
+
+on:
+  workflow_dispatch:
+    inputs:
+      session_hours:
+        description: "How long to keep the Android session running"
+        required: true
+        type: choice
+        options:
+          - "1"
+          - "2"
+          - "3"
+          - "4"
+          - "5"
+        default: "2"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: androidvm-session
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Start Android phone session
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      SESSION_HOURS: ${{ inputs.session_hours }}
+      NGROK_AUTHTOKEN: ${{ secrets.NGROK_AUTHTOKEN }}
+      ANDROIDVM_AUTH: ${{ secrets.ANDROIDVM_AUTH }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Enable KVM when available
+        run: |
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+          else
+            echo "KVM is unavailable; the emulator will use software acceleration and may be slow."
+          fi
+
+      - name: Boot Android and publish secure browser session
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          SESSION_HOURS: ${{ inputs.session_hours }}
+          NGROK_AUTHTOKEN: ${{ secrets.NGROK_AUTHTOKEN }}
+          ANDROIDVM_AUTH: ${{ secrets.ANDROIDVM_AUTH }}
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          force-avd-creation: true
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          script: bash .github/scripts/run-session.sh
