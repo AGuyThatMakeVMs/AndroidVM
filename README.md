@@ -4,7 +4,7 @@ AndroidVM starts a temporary Android phone emulator in GitHub Actions and lets y
 
 ## Current setup
 
-- Android 15 / API 35 emulator (Google APIs image).
+- Android 15 / API 35 emulator with Google Play services and Play Store.
 - Portrait phone layout (540 × 960).
 - Browser display through scrcpy, Xvfb, VNC and noVNC.
 - Touch input from a touchscreen browser, plus keyboard input.
