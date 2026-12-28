@@ -9,6 +9,7 @@ AndroidVM starts a temporary Android phone emulator in GitHub Actions and lets y
 - Browser display through scrcpy, Xvfb, VNC and noVNC.
 - Touch input from a touchscreen browser, plus keyboard input.
 - HTTPS tunnel protected by ngrok Basic Auth.
+- KVM hardware acceleration is enabled on supported GitHub-hosted Linux runners.
 - No Roblox or other third-party apps are preinstalled.
 
 ## One-time setup
@@ -37,16 +38,17 @@ On a phone, open the page in landscape or portrait as you prefer; noVNC scales t
 
 - This is a temporary emulator, not a permanently hosted Android phone.
 - The workflow stops after the selected duration, if cancelled, or when GitHub's job limit is reached. It does not auto-restart or bypass GitHub limits.
-- Standard GitHub-hosted runners may not provide KVM. Software emulation can be slow or may fail to boot within the available time.
+- The workflow now checks for `/dev/kvm` and fails early with a clear message if the runner does not expose it. Supported GitHub-hosted Linux runners can provide Android hardware acceleration.
 - This is an x86_64 Android emulator image. App compatibility varies; this project does not promise that every app or game will run.
 - Roblox is not included. Install apps only from their official, trusted distribution sources and follow their age and account requirements.
 - The first workflow run can take several minutes while Android components and display packages are installed.
 
 ## Troubleshooting
 
+- **KVM unavailable:** the workflow checks `/dev/kvm` before starting Android. Use a GitHub-hosted Linux runner that supports hardware-accelerated Android virtualization.
 - **Missing secret:** check both repository Actions secrets and their exact names.
 - **ngrok authentication error:** verify the authtoken in your ngrok dashboard.
-- **Android does not boot:** check whether the runner has KVM support and inspect the emulator action logs.
+- **Android does not boot:** inspect the emulator launch output before the ADB `device not found` messages. Those ADB messages are symptoms; the first emulator `ERROR` or `PANIC` line usually identifies the cause.
 - **Black screen:** inspect the `scrcpy`, `x11vnc` and `websockify` logs in the workflow output.
 
 ## Project structure
