@@ -59,4 +59,5 @@ jobs:
           force-avd-creation: true
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
+          disable-linux-hardware-acceleration: true
           script: bash .github/scripts/run-session.sh
