@@ -8,7 +8,8 @@ if [[ "$ANDROIDVM_AUTH" != *:* ]]; then
   echo "ANDROIDVM_AUTH must have the format username:password."
   exit 1
 fi
-if [[ "${ANDROIDVM_AUTH#*:}" -lt 8 ]]; then
+AUTH_PASSWORD="${ANDROIDVM_AUTH#*:}"
+if [ "${#AUTH_PASSWORD}" -lt 8 ]; then
   echo "The password in ANDROIDVM_AUTH must contain at least 8 characters."
   exit 1
 fi
@@ -49,12 +50,12 @@ python3 - <<'PY'
 import json, os
 credential = os.environ["ANDROIDVM_AUTH"]
 with open("/tmp/androidvm-policy.yml", "w", encoding="utf-8") as f:
-    f.write("on_http_request:\n")
-    f.write("  - actions:\n")
-    f.write("      - type: basic-auth\n")
-    f.write("        config:\n")
-    f.write("          credentials:\n")
-    f.write("            - " + json.dumps(credential) + "\n")
+    f.write("on_http_request:\\n")
+    f.write("  - actions:\\n")
+    f.write("      - type: basic-auth\\n")
+    f.write("        config:\\n")
+    f.write("          credentials:\\n")
+    f.write("            - " + json.dumps(credential) + "\\n")
 os.chmod("/tmp/androidvm-policy.yml", 0o600)
 PY
 
