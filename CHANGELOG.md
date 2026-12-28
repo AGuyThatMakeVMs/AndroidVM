@@ -5,7 +5,7 @@ All notable changes to AndroidVM are documented here.
 ## [0.1.0] - 2026-12-28
 
 ### Added
-- Initial GitHub Actions workflow to start an Android 15 / API 35 emulator on demand.
+- Initial GitHub Actions workflow to start an Android 15 / API 35 Google Play emulator on demand.
 - Portrait phone resolution and browser-based display using scrcpy and noVNC.
 - Touchscreen interaction and keyboard input through the browser.
 - HTTPS remote access protected by ngrok Basic Auth.
