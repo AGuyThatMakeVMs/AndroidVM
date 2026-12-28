@@ -53,10 +53,11 @@ jobs:
           ANDROIDVM_AUTH: ${{ secrets.ANDROIDVM_AUTH }}
         with:
           api-level: 35
-          target: google_apis
+          target: google_apis_playstore
           arch: x86_64
           profile: pixel_5
           force-avd-creation: true
+          emulator-boot-timeout: 900
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
           disable-linux-hw-accel: true
