@@ -2,6 +2,13 @@
 
 All notable changes to AndroidVM are documented here.
 
+## [0.1.1] - 2026-12-28
+
+### Fixed
+- Removed the forced `-accel off` setting so the Android emulator can use KVM on supported GitHub-hosted Linux runners.
+- Added an explicit KVM availability and permission check before emulator startup.
+- Updated troubleshooting guidance to distinguish the initial emulator error from later ADB connection symptoms.
+
 ## [0.1.0] - 2026-12-28
 
 ### Added
